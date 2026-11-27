@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Тест Be Yourself</title>
+<style>
+  :root{
+    --tb-navy:#0b2545;
+    --tb-blue:#13315c;
+    --tb-teal:#00b4a6;
+    --tb-teal-dark:#008f84;
+    --tb-gray:#6b7a90;
+    --tb-error:#d64545;
+    --tb-success:#1f9d55;
+    --tb-warn:#e0a800;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background:linear-gradient(160deg, var(--tb-navy) 0%, var(--tb-blue) 100%);
+    min-height:100vh;
+    color:#1c2b3a;
+    display:flex;
+    justify-content:center;
+    padding:24px 16px 60px;
+  }
+  .page{width:100%;max-width:860px;}
+  header.brand{
+    display:flex;
+    align-items:center;
+    margin-bottom:22px;
+    color:#fff;
+  }
+  header.brand .brand-text h1{
+    margin:0;
+    font-size:20px;
+    letter-spacing:.3px;
+    font-weight:700;
+  }
+  header.brand .brand-text p{
+    margin:2px 0 0;
+    font-size:13px;
+    color:#bfe9e4;
+  }
+  .card{
+    background:#fff;
+    border-radius:20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.25);
+    padding:32px 30px;
+  }
+  .card h2{
+    margin:0 0 8px;
+    font-size:24px;
+    color:var(--tb-navy);
+  }
+  .card .subtitle{
+    margin:0 0 24px;
+    color:var(--tb-gray);
+    font-size:15px;
+  }
+  .field{margin-bottom:18px;}
+  label{
+    display:block;
+    font-weight:600;
+    font-size:14px;
+    margin-bottom:6px;
+    color:var(--tb-navy);
+  }
+  input[type="text"], select{
+    width:100%;
+    padding:12px 14px;
+    border:1.5px solid #d3dce8;
+    border-radius:12px;
+    font-size:15px;
+    background:#fbfdff;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input[type="text"]:focus, select:focus{
+    outline:none;
+    border-color:var(--tb-teal);
+    box-shadow:0 0 0 3px rgba(0,180,166,.15);
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:var(--tb-teal);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:14px 26px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+  .btn:hover{background:var(--tb-teal-dark);}
+  .btn:active{transform:scale(.98);}
+  .btn:disabled{background:#a7c4c1;cursor:not-allowed;}
+  .btn-outline{
+    background:transparent;
+    color:var(--tb-navy);
+    border:2px solid var(--tb-navy);
+  }
+  .btn-outline:hover{background:var(--tb-navy);color:#fff;}
+  .btn-finish{
+    background:var(--tb-navy);
+    margin-top:22px;
+  }
+  .btn-finish:hover{background:var(--tb-blue);}
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .timer{
+    background:var(--tb-navy);
+    color:#fff;
+    padding:10px 20px;
+    border-radius:12px;
+    font-size:18px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:1px;
+  }
+  .timer.warning{background:var(--tb-error);animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+  .progress-info{
+    color:var(--tb-gray);
+    font-size:14px;
+  }
+  .question{
+    padding:16px 0;
+    border-bottom:1px solid #eef2f7;
+  }
+  .question:last-of-type{border-bottom:none;}
+  .q-text{
+    font-size:15.5px;
+    margin-bottom:10px;
+    line-height:1.5;
+  }
+  .q-text .num{
+    display:inline-block;
+    min-width:26px;
+    height:26px;
+    line-height:26px;
+    text-align:center;
+    background:var(--tb-teal);
+    color:#fff;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:700;
+    margin-right:8px;
+  }
+  select.answered{border-color:var(--tb-teal);background:#f0fffd;}
+  .error-msg{
+    color:var(--tb-error);
+    font-size:13px;
+    margin-top:6px;
+    display:none;
+  }
+  .error-msg.show{display:block;}
+  .final{
+    text-align:center;
+    padding:40px 10px;
+  }
+  .final .icon{font-size:54px;margin-bottom:10px;}
+  .final h2{color:var(--tb-success);}
+  .final p{color:var(--tb-gray);font-size:16px;}
+  .hidden{display:none !important;}
+
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(11,37,69,.65);
+    backdrop-filter:blur(3px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:100;
+  }
+  .modal{
+    background:#fff;
+    border-radius:18px;
+    max-width:460px;
+    width:100%;
+    padding:28px 26px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+  .modal h3{
+    margin:0 0 12px;
+    color:var(--tb-navy);
+    font-size:20px;
+  }
+  .modal .warn-text{
+    color:#5a4b00;
+    background:#fff8dd;
+    border-left:4px solid var(--tb-warn);
+    padding:12px 14px;
+    border-radius:8px;
+    font-size:14px;
+    line-height:1.5;
+    margin-bottom:18px;
+  }
+  .modal .modal-actions{
+    display:flex;
+    gap:12px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+  .modal .btn{padding:11px 20px;font-size:15px;}
+
+  footer{
+    text-align:center;
+    color:#8fb3c9;
+    font-size:12.5px;
+    margin-top:22px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="brand">
+    <div class="brand-text">
+      <h1>Тест «Be Yourself»</h1>
+      <p>Лексика · Module 4</p>
+    </div>
+  </header>
+
+  <div class="card">
+
+    <!-- ЭКРАН 1: РЕГИСТРАЦИЯ -->
+    <section id="screen-start">
+      <h2>Тест «Be Yourself»</h2>
+      <p class="subtitle">Впишите имя и класс, затем нажмите «Начать тест». На выполнение даётся 7 минут. После окончания времени ответы отправятся автоматически.</p>
+
+      <div class="field">
+        <label for="student-name">Имя и фамилия <span style="color:var(--tb-error)">*</span></label>
+        <input type="text" id="student-name" placeholder="Например: Иванова Айта" autocomplete="off" />
+        <div class="error-msg" id="err-name">Пожалуйста, введите имя.</div>
+      </div>
+
+      <div class="field">
+        <label for="student-class">Класс <span style="color:var(--tb-error)">*</span></label>
+        <input type="text" id="student-class" placeholder="Например: 8А" autocomplete="off" />
+        <div class="error-msg" id="err-class">Пожалуйста, укажите класс.</div>
+      </div>
+
+      <button class="btn" id="btn-start">Начать тест →</button>
+    </section>
+
+    <!-- ЭКРАН 2: ТЕСТ -->
+    <section id="screen-test" class="hidden">
+      <div class="topbar">
+        <div class="timer" id="timer">07:00</div>
+        <div class="progress-info" id="progress">Отвечено: 0 / 15</div>
+      </div>
+
+      <form id="quiz-form">
+        <div id="questions-container"></div>
+      </form>
+
+      <button class="btn btn-finish" id="btn-finish">Завершить тест</button>
+    </section>
+
+    <!-- ЭКРАН 3: ФИНАЛ -->
+    <section id="screen-final" class="hidden">
+      <div class="final">
+        <div class="icon">✅</div>
+        <h2>Тест завершён</h2>
+        <p>Ваши ответы отправлены учителю.<br>Спасибо за работу!</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>Тест «Be Yourself» · Module 4</footer>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ -->
+<div class="modal-overlay hidden" id="confirm-modal">
+  <div class="modal">
+    <h3>Завершить тест?</h3>
+    <div class="warn-text">
+      ⚠️ <strong>Внимание!</strong> У вас только <strong>одна попытка</strong>.
+      После завершения теста изменить ответы или пройти его заново будет нельзя.
+      Убедитесь, что вы ответили на все вопросы.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="btn-cancel-finish">Вернуться к тесту</button>
+      <button class="btn" id="btn-confirm-finish">Да, завершить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   НАСТРОЙКИ
+   ============================================================ */
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mjywdkze";
+const TEST_DURATION_SEC = 7 * 60;
+const STORAGE_KEY = "tb_beyourself_done_v1";
+
+/* ============================================================
+   ВОПРОСЫ: акцент на существительные и прилагательные,
+   глаголы — только 3 (fit, suit, match)
+   ============================================================ */
+const QUESTIONS = [
+  // ——— Прилагательные (внешность / характер) ———
+  { text: "He used to be ______ as a teenager, and it really affected his confidence.", options: ["spotty","plain","elegant","trendy"], answer: "spotty" },
+  { text: "She has ______ eyebrows, just like her father.", options: ["bushy","spotty","skinny","checked"], answer: "bushy" },
+  { text: "He was ______ last year, so he started exercising and going on a diet.", options: ["overweight","well-built","muscular","skinny"], answer: "overweight" },
+  { text: "Don't be so ______ — you look fine, there's no need to worry about your appearance.", options: ["insecure","elegant","trendy","classy"], answer: "insecure" },
+  { text: "She is very ______ — she always believes in herself and her abilities.", options: ["confident","scruffy","plain","baggy"], answer: "confident" },
+
+  // ——— Существительные (самооценка / внешность) ———
+  { text: "Don't compare yourself to others — it can damage your ______.", options: ["self-esteem","velvet","pattern","approval"], answer: "self-esteem" },
+  { text: "His ______ of his own body changed after he started playing sports.", options: ["body image","appearance","material","style"], answer: "body image" },
+  { text: "She doesn't care about other people's ______ — she wears what she likes.", options: ["remarks","velvet","silk","wool"], answer: "remarks" },
+  { text: "He has a very unusual ______: he's tall and has long curly hair.", options: ["appearance","approval","pattern","craze"], answer: "appearance" },
+
+  // ——— Существительные (одежда / материалы / узоры) ———
+  { text: "She chose a ______ dress with small flowers for the wedding.", options: ["floral","scruffy","baggy","plain"], answer: "floral" },
+  { text: "A ______ jacket looks elegant and classy for a special occasion.", options: ["velvet","plain","baggy","scruffy"], answer: "velvet" },
+  { text: "This shirt is made of ______ — it's light and perfect for summer.", options: ["linen","leather","nylon","wool"], answer: "linen" },
+  { text: "I prefer ______ clothes — simple, one colour, without any pattern.", options: ["plain","floral","checked","striped"], answer: "plain" },
+  { text: "Her skirt has a ______ pattern — small red dots on a white background.", options: ["polka-dot","striped","checked","floral"], answer: "polka-dot" },
+  { text: "He was wearing a ______ shirt — it had lines of different colours.", options: ["striped","plain","polka-dot","floral"], answer: "striped" },
+
+  // ——— Глаголы (только 3) ———
+  { text: "This tie doesn't ______ my suit; the colours are completely different.", options: ["match","suit","fit","wear"], answer: "match" },
+  { text: "That coat really ______ you — you look great in it.", options: ["suits","matches","fits","wears"], answer: "suits" },
+  { text: "These jeans ______ me perfectly — they're exactly my size.", options: ["fit","suit","match","go with"], answer: "fit" }
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+let studentName = "";
+let studentClass = "";
+let timerId = null;
+let secondsLeft = TEST_DURATION_SEC;
+let submitted = false;
+
+const $ = (sel) => document.querySelector(sel);
+const screenStart = $("#screen-start");
+const screenTest  = $("#screen-test");
+const screenFinal = $("#screen-final");
+const container   = $("#questions-container");
+const timerEl     = $("#timer");
+const progressEl  = $("#progress");
+const confirmModal = $("#confirm-modal");
+
+/* ============================================================
+   ПРОВЕРКА ПОВТОРНОГО ПРОХОЖДЕНИЯ
+   ============================================================ */
+(function checkAlreadyDone(){
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === "done") {
+      screenStart.classList.add("hidden");
+      screenTest.classList.add("hidden");
+      screenFinal.classList.remove("hidden");
+      screenFinal.querySelector("h2").textContent = "Тест уже был пройден";
+      screenFinal.querySelector("p").innerHTML = "Повторное прохождение теста недоступно.<br>Если это ошибка — обратитесь к учителю.";
+    }
+  } catch(e){}
+})();
+
+/* ============================================================
+   РЕНДЕР ВОПРОСОВ
+   ============================================================ */
+function renderQuestions(){
+  container.innerHTML = QUESTIONS.map((q, i) => {
+    const opts = q.options.map(o => `<option value="${o}">${o}</option>`).join("");
+    return `
+      <div class="question" data-index="${i}">
+        <div class="q-text"><span class="num">${i+1}</span>${q.text}</div>
+        <select data-qindex="${i}" aria-label="Ответ на вопрос ${i+1}">
+          <option value="" disabled selected>— выберите слово —</option>
+          ${opts}
+        </select>
+      </div>`;
+  }).join("");
+
+  container.querySelectorAll("select").forEach(sel => {
+    sel.addEventListener("change", onAnswerChange);
+  });
+}
+
+function onAnswerChange(e){
+  const sel = e.target;
+  if (sel.value) sel.classList.add("answered");
+  else sel.classList.remove("answered");
+  updateProgress();
+}
+
+function updateProgress(){
+  const answered = [...container.querySelectorAll("select")].filter(s => s.value).length;
+  progressEl.textContent = `Отвечено: ${answered} / ${QUESTIONS.length}`;
+}
+
+/* ============================================================
+   ТАЙМЕР
+   ============================================================ */
+function startTimer(){
+  updateTimerDisplay();
+  timerId = setInterval(() => {
+    secondsLeft--;
+    updateTimerDisplay();
+    if (secondsLeft <= 0) {
+      clearInterval(timerId);
+      autoSubmit();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const s = String(secondsLeft % 60).padStart(2, "0");
+  timerEl.textContent = `${m}:${s}`;
+  if (secondsLeft <= 60) timerEl.classList.add("warning");
+}
+
+/* ============================================================
+   СТАРТ ТЕСТА
+   ============================================================ */
+$("#btn-start").addEventListener("click", () => {
+  const nameVal = $("#student-name").value.trim();
+  const classVal = $("#student-class").value.trim();
+  let ok = true;
+
+  $("#err-name").classList.toggle("show", !nameVal);
+  $("#err-class").classList.toggle("show", !classVal);
+  if (!nameVal || !classVal) ok = false;
+  if (!ok) return;
+
+  studentName = nameVal;
+  studentClass = classVal;
+
+  renderQuestions();
+  updateProgress();
+  screenStart.classList.add("hidden");
+  screenTest.classList.remove("hidden");
+  startTimer();
+});
+
+/* ============================================================
+   КНОПКА «ЗАВЕРШИТЬ ТЕСТ» С ПОДТВЕРЖДЕНИЕМ
+   ============================================================ */
+$("#btn-finish").addEventListener("click", () => {
+  confirmModal.classList.remove("hidden");
+});
+
+$("#btn-cancel-finish").addEventListener("click", () => {
+  confirmModal.classList.add("hidden");
+});
+
+$("#btn-confirm-finish").addEventListener("click", () => {
+  confirmModal.classList.add("hidden");
+  manualSubmit();
+});
+
+async function manualSubmit(){
+  if (submitted) return;
+  submitted = true;
+
+  clearInterval(timerId);
+  container.querySelectorAll("select").forEach(s => s.disabled = true);
+  $("#btn-finish").disabled = true;
+
+  await sendResults();
+
+  try { localStorage.setItem(STORAGE_KEY, "done"); } catch(e){}
+
+  screenTest.classList.add("hidden");
+  screenFinal.classList.remove("hidden");
+}
+
+/* ============================================================
+   СБОР И ОТПРАВКА РЕЗУЛЬТАТОВ
+   ============================================================ */
+function collectResults(){
+  const selects = [...container.querySelectorAll("select")];
+  const details = QUESTIONS.map((q, i) => {
+    const chosen = selects[i] ? selects[i].value : "";
+    return {
+      n: i + 1,
+      question: q.text,
+      chosen: chosen || "(нет ответа)",
+      correct: q.answer,
+      isCorrect: chosen === q.answer
+    };
+  });
+  const correctCount = details.filter(d => d.isCorrect).length;
+  return { details, correctCount, total: QUESTIONS.length };
+}
+
+function buildPayload(){
+  const { details, correctCount, total } = collectResults();
+  const percent = Math.round((correctCount / total) * 100);
+  const grade = gradeFromPercent(percent);
+
+  const payload = {
+    _subject: `Тест Be Yourself — ${studentName} (${studentClass})`,
+    "Имя ученика": studentName,
+    "Класс": studentClass,
+    "Правильных ответов": `${correctCount} из ${total}`,
+    "Процент": `${percent}%`,
+    "Оценка": grade,
+    "Время завершения": new Date().toLocaleString("ru-RU")
+  };
+
+  details.forEach(d => {
+    payload[`Вопрос ${d.n}`] =
+      `${d.isCorrect ? "✔" : "✘"} Ответ: ${d.chosen} | Верно: ${d.correct}`;
+  });
+
+  return payload;
+}
+
+function gradeFromPercent(p){
+  if (p >= 90) return "5 (отлично)";
+  if (p >= 75) return "4 (хорошо)";
+  if (p >= 50) return "3 (удовлетворительно)";
+  return "2 (нужно повторить)";
+}
+
+async function sendResults(){
+  const payload = buildPayload();
+  try {
+    await fetch(FORMSPREE_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.error("Ошибка отправки:", err);
+  }
+}
+
+/* ============================================================
+   АВТООТПРАВКА ПО ТАЙМЕРУ
+   ============================================================ */
+async function autoSubmit(){
+  if (submitted) return;
+  submitted = true;
+
+  container.querySelectorAll("select").forEach(s => s.disabled = true);
+  $("#btn-finish").disabled = true;
+  timerEl.textContent = "00:00";
+
+  await sendResults();
+
+  try { localStorage.setItem(STORAGE_KEY, "done"); } catch(e){}
+
+  screenTest.classList.add("hidden");
+  screenFinal.classList.remove("hidden");
+
+  setTimeout(() => { window.close(); }, 800);
+}
+</script>
+</body>
+</html>
